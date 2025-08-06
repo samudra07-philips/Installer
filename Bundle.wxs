@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix
+  xmlns="http://schemas.microsoft.com/wix/2006/wi"
+  xmlns:bal="http://schemas.microsoft.com/wix/BalExtension"
+  xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+
+	<Bundle
+	  Name="Todolist Installer"
+	  Version="1.0.0.0"
+	  Manufacturer="Samudra"
+	  IconSourceFile="..\Assets\logo.ico"
+	  UpgradeCode="AAA3064E-6267-4721-86EE-DE282A74E12D">
+
+	  <util:RegistrySearch
+	      Id="SqlExpressInstalled"
+	      Root="HKLM"
+	      Key="SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL"
+	      Value="SQLEXPRESS"
+	      Variable="SqlExpressInstalled"
+		  Result="exists"
+		  Win64="no"/>
+
+		<!-- 1) Bootstrapper UI -->
+		<BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.RtfLicense">
+			<bal:WixStandardBootstrapperApplication
+			  LicenseFile="..\Assets\license.rtf"
+			  LogoFile="..\Assets\logo.ico"
+			  
+			  SuppressOptionsUI="no" />
+		</BootstrapperApplicationRef>
+
+		<Chain>
+			<!-- 2) SQL Express -->
+			<ExePackage
+			  Id="SqlExpress"
+			  SourceFile="..\InstallerArtifacts\SqlExpress\enu_sql_server_2022_express_edition_x64_de619ea7.exe"
+			  DisplayName="Microsoft SQL Server Express"
+			  Compressed="yes"
+			  InstallCommand="/QS /ACTION=Install /FEATURES=SQLEngine /INSTANCENAME=SQLEXPRESS /IACCEPTSQLSERVERLICENSETERMS"
+			  Vital="yes"
+			  DetectCondition="SqlExpressInstalled"
+			  InstallCondition="Not SqlExpressInstalled" />
+
+			<!-- 3) Service Host MSI -->
+			<MsiPackage
+			  Id="HostMsi"
+			  SourceFile="..\todolist.Host\bin\Release\todolist.Host.msi"
+			  DisplayInternalUI="yes"
+			  Compressed="yes"
+			  Vital="yes" />
+
+			<!-- 4) Client App MSI -->
+			<MsiPackage
+			  Id="AppMsi"
+			  SourceFile="..\todolist.app\bin\Release\todolist.app.msi"
+			  DisplayInternalUI="yes"
+			  Compressed="yes"
+			  Vital="yes" />
+		</Chain>
+	</Bundle>
+</Wix>
+

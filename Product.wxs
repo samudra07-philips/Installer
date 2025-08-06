@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+<Wix
+  xmlns="http://schemas.microsoft.com/wix/2006/wi"
+  xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
 
 	<Product
 	  Id="*"
-	  Name="Todolist Client"
+	  Name="Todolist Service Host"
 	  Language="1033"
 	  Version="1.0.0.0"
 	  Manufacturer="Samudra"
-	  UpgradeCode="C05C8724-1A96-4D5D-A645-B278E06AFAB0">
+	  UpgradeCode="A603EBC0-E81E-4C2A-8C43-AB3D826FA328">
 
 		<Package
 		  InstallerVersion="500"
@@ -16,25 +18,73 @@
 		  InstallPrivileges="elevated" />
 		<MediaTemplate EmbedCab="yes" />
 
-		<!-- Minimal built-in UI (progress bar only) -->
-		<UIRef Id="WixUI_Minimal" />
+		
 
 		<MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
 
-		<!-- Feature: just the application files -->
-		<Feature Id="ClientFeature" Title="Todolist Client" Level="1">
-			<ComponentGroupRef Id="AppComponents" />
+		<Feature Id="HostFeature" Title="Todolist Service Host" Level="1">
+			<ComponentGroupRef Id="HostComponents" />
+			<ComponentGroupRef Id="ServiceRegistration" />
 		</Feature>
 	</Product>
 
+	<!-- Directory tree -->
 	<Fragment>
 		<Directory Id="TARGETDIR" Name="SourceDir">
 			<Directory Id="ProgramFilesFolder">
 				<Directory Id="TodolistRoot" Name="Todolist">
-					<Directory Id="INSTALLFOLDER" Name="app" />
+					<Directory Id="HostFolder" Name="service host" />
 				</Directory>
 			</Directory>
 		</Directory>
 	</Fragment>
 
+	<!-- Service‐registration component goes under HostFolder -->
+	<Fragment>
+		<DirectoryRef Id="HostFolder">
+			<Component
+			  Id="Cmp_ServiceRegistration"
+			  Guid="FEE6A441-B04C-453F-AAE4-8FD64B986B82">
+				<ServiceInstall
+				  Id="Install_Service"
+				  Type="ownProcess"
+				  Name="TodolistServiceHost"
+				  DisplayName="Todolist Service Host"
+				  Description="WCF Services for Todolist"
+				  Start="auto"
+				  Account="LocalSystem"
+				  ErrorControl="normal"
+				  Vital="yes" />
+				<ServiceControl
+				  Id="Ctrl_Service"
+				  Name="TodolistServiceHost"
+				  Start="install"
+				  Stop="both"
+				  Remove="uninstall"
+				  Wait="yes" />
+				<util:ServiceConfig
+				  ServiceName="TodolistServiceHost"
+				  FirstFailureActionType="restart"
+				  SecondFailureActionType="restart"
+				  ThirdFailureActionType="restart"
+				  ResetPeriodInDays="1"
+				  RestartServiceDelayInSeconds="5" />
+					
+				<RegistryValue
+				  Root="HKLM"
+				  Key="SOFTWARE\Samudra\TodolistServiceHost"
+				  Name="Installed"
+				  Type="integer"
+				  Value="1"
+				  KeyPath="yes" />
+			</Component>
+		</DirectoryRef>
+	</Fragment>
+
+	<!-- Group for the service-registration component -->
+	<Fragment>
+		<ComponentGroup Id="ServiceRegistration">
+			<ComponentRef Id="Cmp_ServiceRegistration" />
+		</ComponentGroup>
+	</Fragment>
 </Wix>
