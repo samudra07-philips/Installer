@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+	<Product
+	  Id="*"
+	  Name="Todolist Client"
+	  Language="1033"
+	  Version="1.0.0.0"
+	  Manufacturer="Samudra"
+	  UpgradeCode="C05C8724-1A96-4D5D-A645-B278E06AFAB0">
+
+		<Package
+		  InstallerVersion="500"
+		  Compressed="yes"
+		  InstallScope="perMachine"
+		  InstallPrivileges="elevated" />
+		<MediaTemplate EmbedCab="yes" />
+
+		<!-- Minimal built-in UI (progress bar only) -->
+		<UIRef Id="WixUI_Minimal" />
+
+		<MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+
+		<!-- Feature: just the application files -->
+		<Feature Id="ClientFeature" Title="Todolist Client" Level="1">
+			<ComponentGroupRef Id="AppComponents" />
+		</Feature>
+	</Product>
+
+	<Fragment>
+		<Directory Id="TARGETDIR" Name="SourceDir">
+			<Directory Id="ProgramFilesFolder">
+				<Directory Id="TodolistRoot" Name="Todolist">
+					<Directory Id="INSTALLFOLDER" Name="app" />
+				</Directory>
+			</Directory>
+		</Directory>
+	</Fragment>
+
+</Wix>
